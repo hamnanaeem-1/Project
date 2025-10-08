@@ -52,7 +52,7 @@ def load_and_preprocess_data():
     """Load and preprocess the survey data"""
     try:
         # Load the data
-        df = pd.read_csv("./stack-overflow-developer-survey-2024/survey_results_public.csv")
+        df = pd.read_csv("survey_results_public")
 
         # Create a copy for manipulation
         data = df.copy()
