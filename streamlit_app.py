@@ -21,6 +21,10 @@ Explore how different education levels impact salaries across countries using St
 @st.cache_data
 def load_data():
     try:
+import requests
+        import zipfile
+        from io import BytesIO
+        import pandas as pd
 
 url = "https://survey.stackoverflow.co/datasets/stack-overflow-developer-survey-2024.zip"
 resp = requests.get(url)
