@@ -21,36 +21,51 @@ Explore how different education levels impact salaries across countries using St
 @st.cache_data
 def load_data():
     try:
-import requests
+        import requests
         import zipfile
         from io import BytesIO
         import pandas as pd
 
-url = "https://survey.stackoverflow.co/datasets/stack-overflow-developer-survey-2024.zip"
-resp = requests.get(url)
-resp.raise_for_status()
+        url = "https://survey.stackoverflow.co/datasets/stack-overflow-developer-survey-2024.zip"
+        resp = requests.get(url)
+        resp.raise_for_status()
 
-with zipfile.ZipFile(BytesIO(resp.content)) as z:
-    # show all file names
-    names = z.namelist()
-    print("Files in ZIP:", names)
+        with zipfile.ZipFile(BytesIO(resp.content)) as z:
+            # Read the main CSV file
+            with z.open('survey_results_public.csv') as f:
+                df = pd.read_csv(f)
 
-    # Option: read all CSVs into dict
-    dfs = {}
-    for fname in names:
-        if fname.lower().endswith(".csv"):
-            with z.open(fname) as f:
-                dfs[fname] = pd.read_csv(f)
-
-    # Example: show head of each
-    for fname, df in dfs.items():
-        print("===", fname, "→", df.shape)
-        print(df.head())
-
-    # Option: combine them (if same columns)
-    # combined = pd.concat(dfs.values(), ignore_index=True)
-    # print("Combined shape:", combined.shape)
-df = dfs['survey_results_public.csv']
+        # Data preprocessing for the analysis
+        analysis_df = df[['EdLevel', 'Country', 'ConvertedCompYearly']].copy()
+        
+        # Clean the data
+        analysis_df = analysis_df.dropna(subset=['EdLevel', 'Country', 'ConvertedCompYearly'])
+        analysis_df = analysis_df[analysis_df['ConvertedCompYearly'] > 0]
+        
+        # Clean education levels
+        education_mapping = {
+            'Bachelor’s degree (B.A., B.S., B.Eng., etc.)': "Bachelor's degree",
+            'Master’s degree (M.A., M.S., M.Eng., MBA, etc.)': "Master's degree",
+            'Professional degree (JD, MD, Ph.D, Ed.D, etc.)': "Professional degree",
+            'Associate degree (A.A., A.S., etc.)': "Associate degree",
+            'Secondary school (e.g. American high school, German Realschule or Gymnasium, etc.)': "Secondary school",
+            'Primary/elementary school': "Primary school",
+            'Some college/university study without earning a degree': "Some college",
+            'Something else': "Other"
+        }
+        
+        analysis_df['EdLevel'] = analysis_df['EdLevel'].map(education_mapping)
+        analysis_df = analysis_df.dropna(subset=['EdLevel'])
+        
+        # Remove extreme outliers (top 1%)
+        salary_threshold = analysis_df['ConvertedCompYearly'].quantile(0.99)
+        analysis_df = analysis_df[analysis_df['ConvertedCompYearly'] <= salary_threshold]
+        
+        return analysis_df
+        
+    except Exception as e:
+        st.error(f"Error loading data: {e}")
+        return pd.DataFrame()  # Return empty DataFrame on error
 
         # Data preprocessing for the analysis
         analysis_df = df[['EdLevel', 'Country', 'ConvertedCompYearly']].copy()
