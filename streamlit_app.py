@@ -3,6 +3,10 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 import numpy as np
+import requests
+import zipfile
+from io import BytesIO
+import pandas as pd
 import warnings
 warnings.filterwarnings("ignore")
 
@@ -15,14 +19,7 @@ st.markdown("""
 Explore how different education levels impact salaries across countries using Stack Overflow Developer Survey 2024 data.
 """)
 
-@st.cache_data
-def load_data():
-    try:
-        # Load your dataset
-       import requests
-import zipfile
-from io import BytesIO
-import pandas as pd
+ # Load your dataset
 
 url = "https://survey.stackoverflow.co/datasets/stack-overflow-developer-survey-2024.zip"
 resp = requests.get(url)
