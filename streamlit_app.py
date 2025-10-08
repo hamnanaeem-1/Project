@@ -9,6 +9,15 @@ from io import BytesIO
 import warnings
 warnings.filterwarnings("ignore")
 
+# --- Top nav to teammates' apps ---
+c1, c2, c3 = st.columns(3)
+with c1:
+    st.link_button("Soye", "https://huggingface.co/spaces/soysouce/M1_exam")
+with c2:
+    st.link_button("Mahesh", "https://example.com/mahesh") # TODO: replace with real link
+with c3:
+    st.link_button("Tian", "https://example.com/tian")     # TODO: replace with real link
+    
 # Set up the page
 st.set_page_config(page_title="Education vs Salary Analysis", layout="wide")
 
