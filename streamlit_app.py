@@ -6,7 +6,6 @@ import numpy as np
 import requests
 import zipfile
 from io import BytesIO
-import pandas as pd
 import warnings
 warnings.filterwarnings("ignore")
 
@@ -19,41 +18,27 @@ st.markdown("""
 Explore how different education levels impact salaries across countries using Stack Overflow Developer Survey 2024 data.
 """)
 
- # Load your dataset
+@st.cache_data
+def load_data():
+    try:
 
-url = "https://survey.stackoverflow.co/datasets/stack-overflow-developer-survey-2024.zip"
-resp = requests.get(url)
-resp.raise_for_status()
+     
+        url = "https://survey.stackoverflow.co/datasets/stack-overflow-developer-survey-2024.zip"
+        resp = requests.get(url)
+        resp.raise_for_status()
 
-with zipfile.ZipFile(BytesIO(resp.content)) as z:
-    # show all file names
-    names = z.namelist()
-    print("Files in ZIP:", names)
-
-    # Option: read all CSVs into dict
-    dfs = {}
-    for fname in names:
-        if fname.lower().endswith(".csv"):
-            with z.open(fname) as f:
-                dfs[fname] = pd.read_csv(f)
-
-    # Example: show head of each
-    for fname, df in dfs.items():
-        print("===", fname, "→", df.shape)
-        print(df.head())
-
-    # Option: combine them (if same columns)
-    # combined = pd.concat(dfs.values(), ignore_index=True)
-    # print("Combined shape:", combined.shape)
-df = dfs['survey_results_public.csv']
+        with zipfile.ZipFile(BytesIO(resp.content)) as z:
+            # Read the main CSV file
+            with z.open('survey_results_public.csv') as f:
+                df = pd.read_csv(f)
 
         # Data preprocessing for the analysis
         analysis_df = df[['EdLevel', 'Country', 'ConvertedCompYearly']].copy()
-
+        
         # Clean the data
         analysis_df = analysis_df.dropna(subset=['EdLevel', 'Country', 'ConvertedCompYearly'])
         analysis_df = analysis_df[analysis_df['ConvertedCompYearly'] > 0]
-
+        
         # Clean education levels
         education_mapping = {
             'Bachelor’s degree (B.A., B.S., B.Eng., etc.)': "Bachelor's degree",
@@ -65,16 +50,16 @@ df = dfs['survey_results_public.csv']
             'Some college/university study without earning a degree': "Some college",
             'Something else': "Other"
         }
-
+        
         analysis_df['EdLevel'] = analysis_df['EdLevel'].map(education_mapping)
         analysis_df = analysis_df.dropna(subset=['EdLevel'])
-
+        
         # Remove extreme outliers (top 1%)
         salary_threshold = analysis_df['ConvertedCompYearly'].quantile(0.99)
         analysis_df = analysis_df[analysis_df['ConvertedCompYearly'] <= salary_threshold]
-
+        
         return analysis_df
-
+        
     except Exception as e:
         st.error(f"Error loading data: {e}")
         return pd.DataFrame()  # Return empty DataFrame on error
