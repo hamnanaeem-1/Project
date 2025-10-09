@@ -189,7 +189,7 @@ else:
     # Visualization 1: Salary by Education Level
     st.subheader("💰 Salary Distribution by Education Level")
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 6))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5))
 
     # Box plot
     sns.boxplot(data=filtered_df, x='ConvertedCompYearly', y='EdLevel', ax=ax1)
